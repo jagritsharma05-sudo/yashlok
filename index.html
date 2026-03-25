@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Saroj Dental and Implant Centre Clinic</title>
+    <script>
+      // Fix for libraries (like formdata-polyfill) trying to overwrite read-only window.fetch
+      (function() {
+        try {
+          // 1. Try to make window.fetch writable using a getter/setter if direct write fails
+          const originalFetch = window.fetch;
+          let currentFetch = originalFetch;
+          
+          Object.defineProperty(window, 'fetch', {
+            get: function() { return currentFetch; },
+            set: function(v) { currentFetch = v; },
+            configurable: true,
+            enumerable: true
+          });
+          
+          // 2. Ensure FormData has .keys() to prevent formdata-polyfill from running
+          if (typeof window.FormData !== 'undefined' && !window.FormData.prototype.keys) {
+            window.FormData.prototype.keys = function* () {
+              for (const key of Object.keys(this)) yield key;
+            };
+          }
+          
+          // 3. If FormData is missing (unlikely in modern browsers but possible in some environments)
+          if (typeof window.FormData === 'undefined') {
+            window.FormData = class FormData {
+              append() {}
+              delete() {}
+              get() { return null; }
+              getAll() { return []; }
+              has() { return false; }
+              set() {}
+              forEach() {}
+              *keys() {}
+              *values() {}
+              *entries() {}
+              [Symbol.iterator]() { return this.entries(); }
+            };
+          }
+        } catch (e) {
+          console.warn('Fetch/FormData polyfill fix failed:', e);
+          // Fallback: try to delete and redefine
+          try {
+            delete window.fetch;
+            window.fetch = window.fetch; // This might trigger the getter from prototype if we didn't delete it successfully
+          } catch (e2) {}
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
